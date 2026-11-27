@@ -40,21 +40,21 @@
 #=============================================================================
 #
 import PyTango
-from Lima import Core
+from lima import core
 from Lima import PhotonicScience as PhotonicScienceAcq
-from Lima.Server import AttrHelper
+from lima.server import AttrHelper
 
 
-class PhotonicScience(PyTango.Device_4Impl):
+class PhotonicScience(PyTango.LatestDeviceImpl):
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaCCDs')
+    core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaCCDs')
 
 
 #------------------------------------------------------------------
 #    Device constructor
 #------------------------------------------------------------------
     def __init__(self,*args) :
-        PyTango.Device_4Impl.__init__(self,*args)
+        PyTango.LatestDeviceImpl.__init__(self,*args)
 
         self.__Attribute2FunctionBase = {}
         self.init_device()
@@ -68,12 +68,12 @@ class PhotonicScience(PyTango.Device_4Impl):
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
         self.set_state(PyTango.DevState.ON)
         self.get_device_properties(self.get_device_class())
 
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def getAttrStringValueList(self, attr_name):
         return AttrHelper.get_attr_string_value_list(self, attr_name)
 
@@ -115,7 +115,7 @@ def get_control(camera_library_path = "",**keys) :
     if _PhotonicScienceCam is None:
         _PhotonicScienceCam = PhotonicScienceAcq.Camera(camera_library_path)
         _PhotonicScienceInterface = PhotonicScienceAcq.Interface(_PhotonicScienceCam)
-    return Core.CtControl(_PhotonicScienceInterface)
+    return core.CtControl(_PhotonicScienceInterface)
 
 def get_tango_specific_class_n_device():
     return PhotonicScienceClass,PhotonicScience

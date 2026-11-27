@@ -3,5 +3,6 @@
 *.swp
 *target*
 filename
-build/
+build*
 tango/build/
+pyproject.toml
