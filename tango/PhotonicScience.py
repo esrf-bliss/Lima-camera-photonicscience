@@ -42,7 +42,7 @@
 from tango import DevState
 from tango.server import Device, command, device_property
 from lima import core
-from Lima import PhotonicScience as PhotonicScienceAcq
+from lima import photonicscience as PhotonicScienceAcq
 from lima.server import AttrHelper
 
 
