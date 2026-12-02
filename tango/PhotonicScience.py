@@ -39,69 +39,31 @@
 #         (c) - Bliss - ESRF
 #=============================================================================
 #
-import PyTango
-from Lima import Core
-from Lima import PhotonicScience as PhotonicScienceAcq
-from Lima.Server import AttrHelper
+from tango import DevState
+from tango.server import Device, command, device_property
+from lima import core
+from lima import photonicscience as PhotonicScienceAcq
+from lima.server import AttrHelper
 
 
-class PhotonicScience(PyTango.Device_4Impl):
+class PhotonicScience(Device):
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaCCDs')
+    core.DEB_CLASS(core.DebModule.DebModApplication, 'LimaCCDs')
 
-
-#------------------------------------------------------------------
-#    Device constructor
-#------------------------------------------------------------------
-    def __init__(self,*args) :
-        PyTango.Device_4Impl.__init__(self,*args)
-
-        self.__Attribute2FunctionBase = {}
-        self.init_device()
-
-#------------------------------------------------------------------
-#    Device destructor
-#------------------------------------------------------------------
-    def delete_device(self):
-        pass
+    camera_library_path = device_property(dtype=str, default_value="")
 
 #------------------------------------------------------------------
 #    Device initialization
 #------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
-        self.set_state(PyTango.DevState.ON)
-        self.get_device_properties(self.get_device_class())
+        Device.init_device(self)
+        self.set_state(DevState.ON)
 
-    @Core.DEB_MEMBER_FUNCT
+    @command(dtype_in=str, dtype_out=(str,))
+    @core.DEB_MEMBER_FUNCT
     def getAttrStringValueList(self, attr_name):
         return AttrHelper.get_attr_string_value_list(self, attr_name)
-
-    def __getattr__(self,name) :
-        return AttrHelper.get_attr_4u(self, name, PhotonicScienceAcq)
-
-class PhotonicScienceClass(PyTango.DeviceClass):
-
-    class_property_list = {}
-
-    device_property_list = {
-        'camera_library_path':
-        [PyTango.DevString,
-         "Camera library path",[]],
-        }
-
-    cmd_list = {
-        'getAttrStringValueList':
-        [[PyTango.DevString, "Attribute name"],
-         [PyTango.DevVarStringArray, "Authorized String value list"]],
-        }
-
-    attr_list = {
-        }
-
-    def __init__(self,name) :
-        PyTango.DeviceClass.__init__(self,name)
-        self.set_type(name)
 
 #----------------------------------------------------------------------------
 # Plugins
@@ -115,7 +77,7 @@ def get_control(camera_library_path = "",**keys) :
     if _PhotonicScienceCam is None:
         _PhotonicScienceCam = PhotonicScienceAcq.Camera(camera_library_path)
         _PhotonicScienceInterface = PhotonicScienceAcq.Interface(_PhotonicScienceCam)
-    return Core.CtControl(_PhotonicScienceInterface)
+    return core.CtControl(_PhotonicScienceInterface)
 
 def get_tango_specific_class_n_device():
-    return PhotonicScienceClass,PhotonicScience
+    return PhotonicScience.TangoClassClass, PhotonicScience
